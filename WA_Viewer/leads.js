@@ -47,7 +47,7 @@ function switchWorkspaceTab(view){
  if(view==='combined')renderCombinedMonitoring();
  if(view==='adTotals'&&typeof renderAdTotals==='function')renderAdTotals();
 }
-const workspaceViews=["activity","leads","adTotals","combined","ads","campaigns","compare"];
+const workspaceViews=["activity","leads","adTotals","combined","registration","ads","campaigns","compare"];
 for(const [i,view] of workspaceViews.entries()){
  const tab=$(view+'Tab');tab.onclick=()=>switchWorkspaceTab(view);
  tab.onkeydown=e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const next=e.key==='Home'?0:e.key==='End'?workspaceViews.length-1:(i+(e.key==='ArrowRight'?1:workspaceViews.length-1))%workspaceViews.length;switchWorkspaceTab(workspaceViews[next]);$(workspaceViews[next]+'Tab').focus()}};

@@ -103,3 +103,6 @@
 #combinedPanel .lead-table th { white-space: normal; }
 #combinedPanel .lead-table tr > :first-child { white-space: nowrap; }
 #combinedPanel .lead-table td { font-variant-numeric: tabular-nums; }
+
+#registrationApp{display:block;width:100%;height:max(680px,calc(100dvh - 135px));border:0}
+
