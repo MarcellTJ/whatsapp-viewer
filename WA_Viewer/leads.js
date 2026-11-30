@@ -48,8 +48,33 @@ function switchWorkspaceTab(view){
  if(view==='adTotals'&&typeof renderAdTotals==='function')renderAdTotals();
 }
 const workspaceViews=["activity","leads","adTotals","combined","registration","ads","campaigns","compare"];
+const mobileWorkspace = matchMedia('(max-width: 760px)');
+const workspaceSidebar = $('workspaceSidebar');
+const workspaceMenu = $('workspaceMenu');
+const workspaceBackdrop = $('workspaceBackdrop');
+const workspaceMain = document.querySelector('main');
+
+function setWorkspaceMenu(open, restoreFocus = false) {
+ const visible = mobileWorkspace.matches && open;
+ workspaceMain.inert = visible;
+ workspaceSidebar.inert = mobileWorkspace.matches && !visible;
+ workspaceBackdrop.hidden = !visible;
+ document.body.classList.toggle('workspace-menu-open', visible);
+ workspaceMenu.setAttribute('aria-expanded', String(visible));
+ if(visible) workspaceSidebar.querySelector('[aria-selected="true"]').focus();
+ else if(restoreFocus && mobileWorkspace.matches) workspaceMenu.focus();
+}
+workspaceMenu.onclick = () => setWorkspaceMenu(true);
+$('workspaceClose').onclick = () => setWorkspaceMenu(false, true);
+workspaceBackdrop.onclick = () => setWorkspaceMenu(false, true);
+document.addEventListener('keydown', event => {
+ if(event.key === 'Escape' && !workspaceBackdrop.hidden) setWorkspaceMenu(false, true);
+});
+mobileWorkspace.addEventListener('change', () => setWorkspaceMenu(false));
+setWorkspaceMenu(false);
+
 for(const [i,view] of workspaceViews.entries()){
- const tab=$(view+'Tab');tab.onclick=()=>switchWorkspaceTab(view);
+ const tab=$(view+'Tab');tab.onclick=()=>{switchWorkspaceTab(view);if(!workspaceBackdrop.hidden)setWorkspaceMenu(false,true)};
  tab.onkeydown=e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const next=e.key==='Home'?0:e.key==='End'?workspaceViews.length-1:(i+(e.key==='ArrowRight'?1:workspaceViews.length-1))%workspaceViews.length;switchWorkspaceTab(workspaceViews[next]);$(workspaceViews[next]+'Tab').focus()}};
 }
 for(const id of ['leadGrain','leadMonth','leadYear'])$(id).onchange=renderLeads;

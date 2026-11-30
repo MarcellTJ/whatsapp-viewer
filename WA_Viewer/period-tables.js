@@ -46,6 +46,36 @@ function appendCombinedCells(row, label, values) {
   }
 }
 
+let registrationsByDay = null;
+
+const registrationFrame = $('registrationApp');
+window.addEventListener('message', event => {
+  const message = event.data;
+  if (message?.type !== 'ledger-registration-counts' ||
+      !/^https:\/\/(?:script|[\w-]+-script)\.googleusercontent\.com$/.test(event.origin) ||
+      !Array.isArray(message.days)) return;
+
+  const frame = registrationFrame.contentWindow;
+  let source = event.source;
+  while (source && source !== window && source !== frame) {
+    const parent = source.parent;
+    if (parent === source) return;
+    source = parent;
+  }
+  if (!frame || source !== frame) return;
+
+  const counts = new Map();
+  for (const row of message.days) {
+    if (!Array.isArray(row) || row.length !== 2 ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(row[0]) ||
+        !Number.isSafeInteger(row[1]) || row[1] < 0) return;
+    counts.set(row[0], row[1]);
+  }
+  registrationsByDay = counts;
+  renderCombinedMonitoring();
+});
+registrationFrame.src = registrationFrame.dataset.src;
+
 function renderCombinedMonitoring() {
   if ($('combinedPanel').hidden) return;
 
@@ -53,7 +83,8 @@ function renderCombinedMonitoring() {
   const ads = MI.rows;
   const months = [...new Set([
     ...ads.map(row => row.start.slice(0, 7)),
-    ...leadCachedMonths.map(row => row.day)
+    ...leadCachedMonths.map(row => row.day),
+    ...[...(registrationsByDay?.keys() ?? [])].map(day => day.slice(0, 7))
   ])].sort().reverse();
   const years = [...new Set(months.map(month => month.slice(0, 4)))];
   leadFillOptions('combinedMonth', months, leadMonthLabel);
@@ -66,10 +97,22 @@ function renderCombinedMonitoring() {
   const selectedAds = ads.filter(row => row.start.startsWith(selection));
   const selectedLeads = (monthly ? leadCachedMonths : leadCachedDays)
     .filter(row => row.day.startsWith(selection));
-  const rows = joinMonitoringPeriods(
+  const joined = joinMonitoringPeriods(
     calculateAdPeriods(selectedAds, monthly ? 'month' : 'day'),
     selectedLeads
   );
+
+  const registrations = new Map();
+  for (const [day, count] of registrationsByDay ?? []) {
+    if (!day.startsWith(selection)) continue;
+    const period = monthly ? day.slice(0, 7) : day;
+    registrations.set(period, (registrations.get(period) ?? 0) + count);
+  }
+  const periods = new Map(joined.map(row => [row.period, row]));
+  for (const period of registrations.keys()) {
+    if (!periods.has(period)) periods.set(period, {period});
+  }
+  const rows = [...periods.values()].sort((a, b) => a.period.localeCompare(b.period));
 
   const body = $('combinedRows');
   body.replaceChildren();
@@ -79,7 +122,10 @@ function renderCombinedMonitoring() {
       new Date(row.period + 'T00:00:00Z').toLocaleDateString('en-GB', {
         day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC'
       });
-    appendCombinedCells(tr, label, [...combinedAdKeys, ...combinedLeadKeys].map(key => row[key]));
+    appendCombinedCells(tr, label, [
+      ...[...combinedAdKeys, ...combinedLeadKeys].map(key => row[key]),
+      registrationsByDay ? registrations.get(row.period) ?? 0 : null
+    ]);
     body.append(tr);
   }
 
@@ -89,7 +135,8 @@ function renderCombinedMonitoring() {
   const footer = $('combinedTotal');
   footer.replaceChildren();
   appendCombinedCells(footer, monthly ? 'Yearly Total' : 'Monthly Total', [
-    ...combinedAdKeys.map(key => adTotals[key]), ...leadTotals
+    ...combinedAdKeys.map(key => adTotals[key]), ...leadTotals,
+    registrationsByDay ? [...registrations.values()].reduce((sum, count) => sum + count, 0) : null
   ]);
   $('combinedEmpty').hidden = rows.length > 0;
   $('combinedContactNote').textContent = monthly
