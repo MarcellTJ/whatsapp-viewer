@@ -90,8 +90,8 @@ main > header > .workspace-breadcrumb { float: none; font-size: inherit; color: 
   #activityPanel .toolbar select { width: 100%; min-height: 44px; }
   #activityPanel .toolbar input { min-width: 0; }
   .contact-pages button, #activityPanel .link { min-height: 44px; }
-  #registrationPanel { padding: 0; }
-  #registrationApp { height: max(760px, 100dvh); }
+  #registrationPanel, #bookingPanel { padding: 0; }
+  #registrationApp, #bookingApp { height: max(760px, 100dvh); }
   #details { padding: 18px; max-height: 90dvh; overflow: auto; }
   .period-controls select { min-height: 44px; }
 }

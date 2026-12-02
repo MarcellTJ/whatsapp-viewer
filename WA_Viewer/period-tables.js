@@ -47,6 +47,7 @@ function appendCombinedCells(row, label, values) {
 }
 
 let registrationsByDay = null;
+let bookingChanged = false;
 
 const registrationFrame = $('registrationApp');
 window.addEventListener('message', event => {
@@ -56,13 +57,14 @@ window.addEventListener('message', event => {
       !Array.isArray(message.days)) return;
 
   const frame = registrationFrame.contentWindow;
+  const bookingFrame = $('bookingApp').contentWindow;
   let source = event.source;
-  while (source && source !== window && source !== frame) {
+  while (source && source !== window && source !== frame && source !== bookingFrame) {
     const parent = source.parent;
     if (parent === source) return;
     source = parent;
   }
-  if (!frame || source !== frame) return;
+  if (!source || (source !== frame && source !== bookingFrame)) return;
 
   const counts = new Map();
   for (const row of message.days) {
@@ -72,6 +74,7 @@ window.addEventListener('message', event => {
     counts.set(row[0], row[1]);
   }
   registrationsByDay = counts;
+  if (source === bookingFrame) bookingChanged = true;
   renderCombinedMonitoring();
 });
 registrationFrame.src = registrationFrame.dataset.src;

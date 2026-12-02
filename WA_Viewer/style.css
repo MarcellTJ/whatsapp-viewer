@@ -104,7 +104,7 @@
 #combinedPanel .lead-table tr > :first-child { white-space: nowrap; }
 #combinedPanel .lead-table td { font-variant-numeric: tabular-nums; }
 
-#registrationApp{display:block;width:100%;height:max(680px,calc(100dvh - 135px));border:0;color-scheme:light}
+#registrationApp, #bookingApp {display:block;width:100%;height:max(680px,calc(100dvh - 135px));border:0;color-scheme:light}
 
 
-[data-theme="dark"] #registrationApp{color-scheme:dark}
+[data-theme="dark"] #registrationApp, [data-theme="dark"] #bookingApp {color-scheme:dark}

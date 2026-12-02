@@ -38,16 +38,22 @@ function renderLeads(){
  $('leadDefinition').textContent=monthly?'Each contact counts once per active month. New Leads: first messaged during that month. Returning Contacts: first messaged before that month. Yearly totals sum monthly counts, so a returning contact can appear in several months; they are not yearly unique-contact totals.':'New Leads: first messaged that day. Returning Contacts: first messaged earlier and active that day. Each contact counts once per day. Monthly totals sum daily counts; they are not monthly unique-contact totals.';
 }
 function switchWorkspaceTab(view){
+ const wasBooking=!$('bookingPanel').hidden;
  for(const key of workspaceViews){
   const active=view===key;$(key==='activity'?'activityPanel':key+'Panel').hidden=!active;
   const tab=$(key==='activity'?'activityTab':key+'Tab');tab.setAttribute('aria-selected',String(active));tab.classList.toggle('active',active);tab.tabIndex=active?0:-1;
   if(active)$('currentViewLabel').textContent=tab.textContent;
  }
+ if(view==='booking' && !wasBooking) $('bookingApp').src=$('bookingApp').dataset.src;
+ if(view==='registration' && bookingChanged){
+  bookingChanged=false;
+  $('registrationApp').src=$('registrationApp').dataset.src;
+ }
  if(view==='leads')renderLeads();
  if(view==='combined')renderCombinedMonitoring();
  if(view==='adTotals'&&typeof renderAdTotals==='function')renderAdTotals();
 }
-const workspaceViews=["activity","leads","adTotals","combined","registration","ads","campaigns","compare"];
+const workspaceViews=["activity","leads","adTotals","combined","registration","booking","ads","campaigns","compare"];
 const mobileWorkspace = matchMedia('(max-width: 760px)');
 const workspaceSidebar = $('workspaceSidebar');
 const workspaceMenu = $('workspaceMenu');
